@@ -1,0 +1,125 @@
+@baseUrl = https://localhost:7124
+
+### 1. Kategori
+GET {{baseUrl}}/api/Kategori
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Kategori
+Content-Type: application/json
+
+{
+  "ad": "Roman",
+  "aciklama": "Roman kategorisi"
+}
+
+###
+PUT {{baseUrl}}/api/Kategori/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "ad": "Dünya Romanlarý",
+  "aciklama": "Güncellenmiþ açýklama"
+}
+
+###
+DELETE {{baseUrl}}/api/Kategori/1
+
+### 2. Yayýnevi
+GET {{baseUrl}}/api/Yayinevi
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Yayinevi
+Content-Type: application/json
+
+{
+  "ad": "Ýþ Bankasý Kültür Yayýnlarý",
+  "adres": "Ýstanbul"
+}
+
+### 3. Yazar
+GET {{baseUrl}}/api/Yazar
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Yazar
+Content-Type: application/json
+
+{
+  "adSoyad": "Sabahattin Ali",
+  "biyografi": "Türk yazar"
+}
+
+### 4. Kitap (KategoriId ve YayineviId mevcut kayýtlarýn Id'siyle eþleþmeli)
+GET {{baseUrl}}/api/Kitap
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Kitap
+Content-Type: application/json
+
+{
+  "ad": "Kürk Mantolu Madonna",
+  "basimYili": 1943,
+  "stok": 10,
+  "kategoriId": 1,
+  "yayineviId": 1
+}
+
+### 5. Üye
+GET {{baseUrl}}/api/Uye
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Uye
+Content-Type: application/json
+
+{
+  "adSoyad": "Ayþe Yýlmaz",
+  "eposta": "ayse@example.com"
+}
+
+### 6. Ödünç
+GET {{baseUrl}}/api/Odunc
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Odunc
+Content-Type: application/json
+
+{
+  "kitapId": 1,
+  "uyeId": 1,
+  "teslimEdildiMi": false
+}
+
+### 7. Rezervasyon
+GET {{baseUrl}}/api/Rezervasyon
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Rezervasyon
+Content-Type: application/json
+
+{
+  "kitapId": 1,
+  "uyeId": 1,
+  "durum": "Aktif"
+}
+
+### 8. Yorum
+GET {{baseUrl}}/api/Yorum
+Accept: application/json
+
+###
+POST {{baseUrl}}/api/Yorum
+Content-Type: application/json
+
+{
+  "kitapId": 1,
+  "uyeId": 1,
+  "puan": 5,
+  "metin": "Çok güzel bir kitap"
+}

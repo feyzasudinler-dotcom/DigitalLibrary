@@ -1,0 +1,557 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kütüphane Yönetim Paneli</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --panel-2: #0b1120;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .api-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--panel);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+            .api-bar input {
+                background: var(--panel-2);
+                color: var(--text);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                padding: 6px 10px;
+                width: 250px;
+                font-size: 0.85rem;
+            }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            background: var(--panel);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.15s ease;
+        }
+
+            .tab-btn:hover {
+                color: var(--text);
+                border-color: var(--accent);
+            }
+
+            .tab-btn.active {
+                background: var(--accent);
+                color: #082f49;
+                border-color: var(--accent);
+            }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+            .card h2 {
+                font-size: 1.05rem;
+                margin-bottom: 14px;
+                color: var(--accent);
+            }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+        }
+
+            input:focus, select:focus {
+                outline: none;
+                border-color: var(--accent);
+            }
+
+        .btn {
+            background: var(--accent);
+            color: #082f49;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+            .btn:hover {
+                background: var(--accent-hover);
+            }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #052e16;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            margin-right: 4px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #1e3a8a;
+            color: #bfdbfe;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--panel-2);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            display: none;
+            z-index: 99;
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 24px 8px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kütüphane Yönetim Paneli</h1>
+            <div class="api-bar">
+                <label for="baseUrl" style="margin:0;">API URL:</label>
+                <input id="baseUrl" type="text" />
+                <button class="btn" type="button" onclick="loadCurrentTab()">Yenile</button>
+            </div>
+        </header>
+
+        <div class="tabs" id="tabs"></div>
+
+        <div class="grid">
+            <div class="card">
+                <h2 id="formTitle">Yeni Kayıt</h2>
+                <form id="dynamicForm"></form>
+            </div>
+            <div class="card">
+                <div class="toolbar">
+                    <h2 id="listTitle" style="margin:0;">Kayıt Listesi</h2>
+                    <span class="badge" id="countBadge">0 kayıt</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const defaultOrigin = window.location.origin.startsWith("http")
+            ? window.location.origin
+            : "https://localhost:7124";
+        document.getElementById("baseUrl").value = defaultOrigin;
+
+        const MODULES = {
+            Kategori: {
+                label: "Kategoriler",
+                endpoint: "/api/Kategori",
+                fields: [
+                    { name: "ad", label: "Kategori Adı", type: "text", required: true }
+                ],
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "ad", label: "Kategori Adı" }
+                ]
+            },
+            Yazar: {
+                label: "Yazarlar",
+                endpoint: "/api/YazarControllers",
+                fields: [
+                    { name: "adSoyad", label: "Ad Soyad", type: "text", required: true },
+                    { name: "biyografi", label: "Biyografi", type: "text", required: false }
+                ],
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "adSoyad", label: "Ad Soyad" },
+                    { key: "biyografi", label: "Biyografi" }
+                ]
+            },
+            Yayinevi: {
+                label: "Yayınevleri",
+                endpoint: "/api/YayineviControllers",
+                fields: [
+                    { name: "ad", label: "Yayınevi Adı", type: "text", required: true },
+                    { name: "adres", label: "Ülke / Adres", type: "text", required: false }
+                ],
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "ad", label: "Yayınevi Adı" },
+                    { key: "adres", label: "Ülke / Adres" }
+                ]
+            },
+            Kitap: {
+                label: "Kitaplar",
+                endpoint: "/api/KitapControllers",
+                fields: [
+                    { name: "ad", label: "Kitap Adı", type: "text", required: true },
+                    { name: "kategoriId", label: "Kategori ID", type: "number", required: true },
+                    { name: "yayineviId", label: "Yayınevi ID", type: "number", required: true },
+                    { name: "stokAdedi", label: "Stok Adedi", type: "number", required: true },
+                    { name: "yazarIdlerText", label: "Yazar ID'leri (virgülle, örn: 1,2)", type: "text", required: false }
+                ],
+                transformSubmit: (raw) => ({
+                    ad: raw.ad,
+                    kategoriId: Number(raw.kategoriId),
+                    yayineviId: Number(raw.yayineviId),
+                    stokAdedi: Number(raw.stokAdedi),
+                    yazarIdler: (raw.yazarIdlerText || "")
+                        .split(",")
+                        .map(x => Number(x.trim()))
+                        .filter(n => !Number.isNaN(n) && n > 0)
+                }),
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "ad", label: "Kitap Adı" },
+                    { key: "kategoriAd", label: "Kategori" },
+                    { key: "yayineviAd", label: "Yayınevi" },
+                    { key: "stokAdedi", label: "Stok" }
+                ]
+            },
+            Uye: {
+                label: "Üyeler",
+                endpoint: "/api/UyeControllers",
+                fields: [
+                    { name: "adSoyad", label: "Ad Soyad", type: "text", required: true },
+                    { name: "eposta", label: "E-posta", type: "email", required: true },
+                    { name: "telefon", label: "Telefon", type: "text", required: false }
+                ],
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "adSoyad", label: "Ad Soyad" },
+                    { key: "eposta", label: "E-posta" },
+                    { key: "telefon", label: "Telefon" }
+                ]
+            },
+            Odunc: {
+                label: "Ödünç İşlemleri",
+                endpoint: "/api/OduncControllers",
+                fields: [
+                    { name: "kitapId", label: "Kitap ID", type: "number", required: true },
+                    { name: "uyeId", label: "Üye ID", type: "number", required: true },
+                    { name: "sonTeslimTarihi", label: "Son Teslim Tarihi (Opsiyonel)", type: "datetime-local", required: false }
+                ],
+                transformSubmit: (raw) => ({
+                    kitapId: Number(raw.kitapId),
+                    uyeId: Number(raw.uyeId),
+                    sonTeslimTarihi: raw.sonTeslimTarihi ? new Date(raw.sonTeslimTarihi).toISOString() : null
+                }),
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "kitapAd", label: "Kitap" },
+                    { key: "uyeAdSoyad", label: "Üye" },
+                    { key: "teslimEdildiMi", label: "Teslim?", render: v => v ? "Evet" : "Hayır" }
+                ],
+                extraActions: (row) => !row.teslimEdildiMi
+                    ? `<button class="btn btn-success" type="button" onclick="iadeAl(${row.id})">İade Al</button>`
+                    : ""
+            },
+            Rezervasyon: {
+                label: "Rezervasyonlar",
+                endpoint: "/api/RezervasyonControllers",
+                fields: [
+                    { name: "kitapId", label: "Kitap ID", type: "number", required: true },
+                    { name: "uyeId", label: "Üye ID", type: "number", required: true }
+                ],
+                transformSubmit: (raw) => ({
+                    kitapId: Number(raw.kitapId),
+                    uyeId: Number(raw.uyeId)
+                }),
+                columns: [
+                    { key: "id", label: "ID" },
+                    { key: "kitapAd", label: "Kitap" },
+                    { key: "uyeAdSoyad", label: "Üye" },
+                    { key: "durum", label: "Durum" }
+                ]
+            }
+        };
+
+        let activeKey = "Kategori";
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.style.display = "block";
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+        }
+
+        function getApiUrl(path) {
+            const base = document.getElementById("baseUrl").value.replace(/\/+$/, "");
+            return `${base}${path}`;
+        }
+
+        function renderTabs() {
+            const tabsEl = document.getElementById("tabs");
+            tabsEl.innerHTML = "";
+            Object.entries(MODULES).forEach(([key, mod]) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `tab-btn ${key === activeKey ? "active" : ""}`;
+                btn.textContent = mod.label;
+                btn.onclick = () => {
+                    activeKey = key;
+                    renderTabs();
+                    renderForm();
+                    loadCurrentTab();
+                };
+                tabsEl.appendChild(btn);
+            });
+        }
+
+        function renderForm() {
+            const mod = MODULES[activeKey];
+            document.getElementById("formTitle").textContent = `${mod.label} — Yeni Kayıt`;
+            document.getElementById("listTitle").textContent = `${mod.label} Listesi`;
+
+            const form = document.getElementById("dynamicForm");
+            form.innerHTML = mod.fields.map(f => `
+                <div class="form-group">
+                    <label for="f_${f.name}">${f.label}</label>
+                    <input id="f_${f.name}" name="${f.name}" type="${f.type}" ${f.required ? "required" : ""} />
+                </div>
+            `).join("") + `<button type="submit" class="btn" style="width:100%;">Kaydet</button>`;
+
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                const raw = {};
+                mod.fields.forEach(f => {
+                    raw[f.name] = document.getElementById(`f_${f.name}`).value;
+                });
+                const payload = mod.transformSubmit ? mod.transformSubmit(raw) : raw;
+
+                try {
+                    const res = await fetch(getApiUrl(mod.endpoint), {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        const errText = await res.text();
+                        showToast(`Hata (${res.status}): ${errText || "İşlem başarısız"}`);
+                        return;
+                    }
+                    form.reset();
+                    showToast("Kayıt başarıyla eklendi.");
+                    loadCurrentTab();
+                } catch (err) {
+                    showToast("Bağlantı hatası: API çalışıyor mu?");
+                }
+            };
+        }
+
+        async function loadCurrentTab() {
+            const mod = MODULES[activeKey];
+            const thead = document.getElementById("tableHead");
+            const tbody = document.getElementById("tableBody");
+            const badge = document.getElementById("countBadge");
+
+            thead.innerHTML = `<tr>${mod.columns.map(c => `<th>${c.label}</th>`).join("")}<th>İşlem</th></tr>`;
+            tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 1}" class="empty">Yükleniyor...</td></tr>`;
+
+            try {
+                const res = await fetch(getApiUrl(mod.endpoint));
+                if (!res.ok) {
+                    tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 1}" class="empty">Liste alınamadı (${res.status})</td></tr>`;
+                    return;
+                }
+                const data = await res.json();
+                badge.textContent = `${data.length} kayıt`;
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 1}" class="empty">Henüz kayıt yok.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.map(row => {
+                    const cells = mod.columns.map(c => {
+                        const val = row[c.key] ?? row[c.key.charAt(0).toUpperCase() + c.key.slice(1)];
+                        const formatted = c.render ? c.render(val) : (val ?? "-");
+                        return `<td>${formatted}</td>`;
+                    }).join("");
+                    const extra = mod.extraActions ? mod.extraActions(row) : "";
+                    return `<tr>${cells}<td>${extra}<button class="btn btn-danger" type="button" onclick="deleteItem(${row.id})">Sil</button></td></tr>`;
+                }).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 1}" class="empty">API'ye bağlanılamadı.</td></tr>`;
+            }
+        }
+
+        async function deleteItem(id) {
+            const mod = MODULES[activeKey];
+            try {
+                const res = await fetch(getApiUrl(`${mod.endpoint}/${id}`), { method: "DELETE" });
+                if (res.ok) {
+                    showToast("Kayıt silindi.");
+                    loadCurrentTab();
+                } else {
+                    showToast(`Silinemedi (${res.status})`);
+                }
+            } catch {
+                showToast("Bağlantı hatası.");
+            }
+        }
+
+        async function iadeAl(id) {
+            try {
+                const res = await fetch(getApiUrl("/api/OduncControllers/iade"), {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id, iadeTarihi: new Date().toISOString() })
+                });
+                if (res.ok) {
+                    showToast("Kitap iade alındı.");
+                    loadCurrentTab();
+                } else {
+                    showToast(`İade işlemi başarısız (${res.status})`);
+                }
+            } catch {
+                showToast("Bağlantı hatası.");
+            }
+        }
+
+        renderTabs();
+        renderForm();
+        loadCurrentTab();
+    </script>
+</body>
+</html>
